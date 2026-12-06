@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peaked Out — Naddi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hushed, dreamy, a postcard you can walk into
+   IDEA: a hand-tied string of prayer flags strung between the terrace and the snowline
+   PICTURE: the guest's own footage, scrubbed by scroll; fog, snow, stars and a tent drawn in light
+   COLOUR and TYPE: pine night ground, mist ink, saffron flag accent; Big Shoulders signage + Instrument Serif italic + Inter
+   LAYOUT: full-bleed pinned scenes, one idea per screen, ending in a saffron "find us" band */
+:root{color-scheme:dark;--bg:#0A100D;--bg2:#121B16;--ink:#ECF1EE;--mute:#9DAEA5;--sun:#F2B233;--blue:#2F6FD6;--red:#D6423A;--green:#2E9E5B;--white:#EDEBE4}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.d{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;text-transform:uppercase;line-height:.86;letter-spacing:-.005em;margin:0}
+.s{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400}
+.pin{position:relative}.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+a{color:var(--sun)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#load{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;text-align:center;padding:24px;transition:opacity 1.4s ease,visibility 1.4s}
+#load.gone{opacity:0;visibility:hidden}
+#load .d{font-size:clamp(56px,12vw,140px);animation:breathe 3.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.45;filter:blur(3px);letter-spacing:.04em}}
+#bar{width:min(320px,70vw);height:2px;background:#ffffff1a;margin:28px auto 0;overflow:hidden;border-radius:2px}
+#bar i{display:block;height:100%;width:0;background:var(--sun);transition:width .3s}
+#enter{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px;opacity:0;transform:translateY(10px);transition:.8s}
+#enter.on{opacity:1;transform:none}
+.btn{font:600 15px Inter,sans-serif;border:0;border-radius:999px;padding:16px 28px;min-height:48px;cursor:pointer;background:var(--sun);color:var(--bg);text-decoration:none;display:inline-flex;align-items:center;gap:10px;transition:transform .3s,box-shadow .3s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 14px 44px #f2b23355}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px #ecf1ee66}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--sun);outline-offset:3px}
+</style>
+<div id="load" role="dialog" aria-label="Welcome">
+  <div>
+    <p class="s" style="margin:0 0 10px;font-size:22px;color:var(--mute)">take a breath, you're going up</p>
+    <h2 class="d">Peaked Out</h2>
+    <div id="bar"><i></i></div>
+    <div id="enter">
+      <button class="btn" id="withSound">Enter with music</button>
+      <button class="btn ghost" id="quiet">Enter quietly</button>
+    </div>
+  </div>
+</div>
+
+<style>
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px max(4vw,16px);transition:background .5s,backdrop-filter .5s}
+nav.solid{background:#0a100dcc;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+nav .logo{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:900 24px "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.03em}
+nav .links{display:flex;gap:clamp(12px,2.6vw,32px);align-items:center;font-size:15px;font-weight:500}
+nav .links a:not(.btn){color:var(--ink);text-decoration:none}nav .links a:not(.btn):hover{color:var(--sun)}
+nav .btn{padding:11px 20px;min-height:44px;font-size:14px}
+@media(max-width:640px){nav .links a:not(.btn){display:none}}
+#snd{position:fixed;right:max(3vw,16px);bottom:max(3vw,16px);z-index:60;width:56px;height:56px;border-radius:50%;border:0;background:#121b16cc;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px #ecf1ee33;display:flex;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+#snd i{width:3px;height:6px;background:var(--sun);border-radius:2px;transition:height .3s}
+#snd.on i{animation:eq 1s ease-in-out infinite}#snd.live i{animation:none}#snd.on i:nth-child(2){animation-delay:-.4s}#snd.on i:nth-child(3){animation-delay:-.7s}#snd.on i:nth-child(4){animation-delay:-.2s}
+@keyframes eq{50%{height:22px}}
+#grain{position:fixed;inset:-50%;z-index:70;pointer-events:none;opacity:.07;animation:gr 1s steps(4) infinite}
+@keyframes gr{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-1%,4%)}}
+#snow{position:fixed;inset:0;z-index:40;pointer-events:none}
+#glow{position:fixed;z-index:39;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#f2b2331f,transparent);mix-blend-mode:screen;transition:opacity .4s;opacity:0}
+@media(hover:none){#glow{display:none}}
+#cur{position:fixed;z-index:80;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:1.5px solid #ecf1eecc;pointer-events:none;mix-blend-mode:difference;transition:width .3s,height .3s,margin .3s,background .3s;opacity:0}
+#cur.big{width:76px;height:76px;margin:-38px 0 0 -38px;background:#ecf1ee}
+@media(hover:none){#cur{display:none}}
+#alt{position:fixed;left:max(2vw,14px);top:50%;transform:translateY(-50%);z-index:45;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;color:var(--mute)}
+#alt span{writing-mode:vertical-rl;rotate:180deg}
+#alt div{width:1px;height:28vh;background:#ecf1ee33;position:relative}
+#alt i{position:absolute;left:-4px;width:9px;height:9px;border-radius:50%;background:var(--sun);box-shadow:0 0 14px var(--sun);top:0}
+@media(max-width:760px){#alt{display:none}}
+.btn{will-change:transform}
+.ph div{transition:transform .5s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+</style>
+<nav id="nav">
+  <a class="logo" href="#top"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M1 21 11 5l5 7 5-10 8 19Z" fill="none" stroke="#F2B233" stroke-width="2" stroke-linejoin="round"/><path d="M18.5 6.5 21 2l2.5 5.5" fill="none" stroke="#ECF1EE" stroke-width="2"/></svg>Peaked Out</a>
+  <div class="links"><a href="#cafe">Café</a><a href="#camp">Camp</a><a href="#visit">Visit</a><a class="btn" href="#visit">Book a stay</a></div>
+</nav>
+<button id="snd" aria-label="Play music" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
+<canvas id="grain" aria-hidden="true"></canvas>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="glow" aria-hidden="true"></div>
+<div id="cur" aria-hidden="true"></div>
+<div id="alt" aria-hidden="true"><span>Snowline</span><div><i id="altDot"></i></div><span>Terrace</span></div>
+
+<style>
+#top{height:320vh}
+#top video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.15)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:none}#gl.on{display:block}
+#rope{position:absolute;left:0;top:0;width:100%;height:46%;z-index:3;pointer-events:none}
+#mask{position:absolute;inset:0;background:var(--bg);mix-blend-mode:multiply;display:grid;place-items:center;will-change:transform}
+#mask .d{color:#fff;font-size:clamp(80px,17vw,320px);white-space:nowrap;line-height:.8}
+#heroTxt{position:absolute;left:0;right:0;bottom:0;padding:0 max(4vw,16px) clamp(32px,7vh,72px);opacity:0;transform:translateY(40px)}
+#heroTxt h1{font-size:clamp(44px,7vw,110px);max-width:12ch;text-shadow:0 4px 40px #0008}
+#heroTxt p{max-width:30ch;font-size:clamp(22px,2.4vw,32px);line-height:1.2;margin:18px 0 0;text-shadow:0 2px 20px #000a}
+#hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:14px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:10px}
+#hint span{width:1px;height:48px;background:linear-gradient(var(--sun),transparent);animation:drip 2s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.scrim{position:absolute;inset:0;background:linear-gradient(180deg,#0a100d66,transparent 30%,transparent 55%,#0a100dee)}
+</style>
+<section id="top" class="pin" aria-label="Peaked Out, Naddi">
+  <div class="stick">
+    <video id="v1" src="a/terrace.mp4" poster="a/poster.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <canvas id="rope" aria-hidden="true"></canvas>
+    <div class="scrim" id="scrim" style="opacity:0"></div>
+    <div id="heroTxt">
+      <h1 class="d">Coffee at the edge of the clouds</h1>
+      <p class="s">Café &amp; tent camp in Naddi, Dharamshala, facing the snow of the Dhauladhar.</p>
+    </div>
+    <div id="mask"><span class="d">Peaked Ou<span id="T">t</span></span></div>
+    <div id="hint">Scroll<span></span></div>
+  </div>
+</section>
+
+<style>
+#words{height:240vh}
+#words .stick{display:grid;place-items:center;padding:0 max(5vw,16px)}
+#words p{font:400 clamp(32px,5.2vw,78px)/1.08 "Instrument Serif",Georgia,serif;max-width:20ch;margin:0;text-wrap:balance}
+#words b{font-weight:400;opacity:.14;transition:opacity .25s,color .25s}
+#words b.lit{opacity:1}#words b.hot.lit{color:var(--sun);font-style:italic}
+#words .fog{position:absolute;inset:-20%;background:radial-gradient(40% 30% at 25% 35%,#ecf1ee14,transparent 70%),radial-gradient(35% 28% at 75% 65%,#ecf1ee10,transparent 70%);filter:blur(40px);animation:drift 30s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(8%,-4%)}}
+</style>
+<section id="cafe" class="pin" aria-label="The café">
+  <div id="words" class="pin"><div class="stick"><div class="fog" aria-hidden="true"></div>
+    <p id="wp">Somewhere above McLeod Ganj, past the last of the hurry, there is a terrace painted in prayer-flag colours. You order a coffee. The clouds come down to meet you. Two hours pass, and nobody minds.</p>
+  </div></div>
+</section>
+
+<style>
+#scrub{height:420vh}
+#scrub .stick{display:grid;place-items:center}
+#bgc{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);filter:blur(36px) saturate(1.3) brightness(.55);transform:scale(1.1)}
+#fc{position:relative;height:min(86svh,1066px);aspect-ratio:540/960;border-radius:28px;box-shadow:0 40px 120px #000c,0 0 0 1px #ffffff1a}
+.cap{position:absolute;left:max(5vw,16px);right:max(5vw,16px);top:50%;display:flex;pointer-events:none}
+.cap span{font-size:clamp(44px,7.5vw,128px);opacity:0;transform:translateY(30px);transition:opacity .6s,transform .6s;text-shadow:0 6px 40px #000c}
+.cap.on span{opacity:1;transform:none}
+.cap.r{justify-content:flex-end;text-align:right}
+@media(max-width:760px){.cap{top:auto;bottom:10%}.cap span{font-size:clamp(40px,12vw,64px)}#fc{height:72svh}}
+</style>
+<section id="scrub" class="pin" aria-label="The view from the terrace, frame by frame">
+  <div class="stick">
+    <canvas id="bgc" aria-hidden="true"></canvas>
+    <canvas id="fc" role="img" aria-label="Hand-made prayer-flag chime swinging over the terrace, Dhauladhar behind"></canvas>
+    <div class="cap" data-a=".05" data-b=".3"><span class="d">Prayer flags</span></div>
+    <div class="cap r" data-a=".35" data-b=".62"><span class="d">Pine slopes</span></div>
+    <div class="cap" data-a=".68" data-b=".98"><span class="d">The Dhauladhar</span></div>
+  </div>
+</section>
+
+<style>
+#hz{height:360vh}
+#track{position:absolute;top:0;left:0;height:100%;display:flex;align-items:center;gap:clamp(20px,3vw,48px);padding:0 max(6vw,16px);will-change:transform}
+.intro{flex:none;width:min(440px,78vw)}
+.intro h2{font-size:clamp(52px,7vw,112px)}
+.intro p{color:var(--mute);margin:20px 0 0;max-width:34ch}
+.ph{flex:none;margin:0;width:min(46vh,70vw);position:relative}
+.ph.w{width:min(78vh,86vw)}
+.ph div{overflow:hidden;border-radius:18px;height:min(68vh,560px);box-shadow:0 30px 80px #0009}
+.ph img,.ph video{width:118%;height:100%;object-fit:cover;display:block;margin-left:-9%;will-change:transform}
+.ph figcaption{margin-top:14px;font-size:22px;color:var(--mute)}
+</style>
+<section id="hz" class="pin" aria-label="Gallery">
+  <div class="stick"><div id="track">
+    <div class="intro"><h2 class="d">The view, unfiltered</h2><p>All of it shot on a phone on an ordinary grey afternoon. From up here, nothing looks ordinary.</p></div>
+    <figure class="ph w"><div><img src="a/terrace.jpg" alt="The terrace with its rainbow bamboo railing, garden chairs and the valley beyond" loading="lazy"></div><figcaption class="s">The terrace, rainbow railing and all</figcaption></figure>
+    <figure class="ph"><div><video src="a/flags.mp4" autoplay muted loop playsinline aria-label="Flags turning in the wind"></video></div><figcaption class="s">Wind from the ridge</figcaption></figure>
+    <figure class="ph"><div><img src="a/valley.jpg" alt="Terraced village on a hill below snow-covered peaks" loading="lazy"></div><figcaption class="s">Terraces, pines, snowline</figcaption></figure>
+    <figure class="ph"><div><img src="a/peaks.jpg" alt="Snowy peaks framed between trees" loading="lazy"></div><figcaption class="s">When the clouds part</figcaption></figure>
+    <figure class="ph w"><div><img src="a/poster.jpg" alt="A cup of coffee raised against the mountains" loading="lazy"></div><figcaption class="s">Cup in hand</figcaption></figure>
+  </div></div>
+</section>
+
+<style>
+#camp{height:300vh}
+#camp .stick{background:radial-gradient(120% 80% at 50% 110%,#1d2b3f 0%,#0b1220 45%,#05070d 100%)}
+#stars{position:absolute;inset:0;width:100%;height:100%}
+#ridge{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%}
+#tent{position:absolute;left:50%;bottom:4%;width:min(300px,56vw);transform:translateX(-50%);overflow:visible}
+#tent path{fill:none;stroke:var(--sun);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#tent .glow{fill:#f2b233;opacity:0;filter:blur(18px)}
+#campTxt{position:absolute;top:9%;left:0;right:0;text-align:center;padding:0 16px}
+#campTxt h2{font-size:clamp(48px,8.4vw,140px);opacity:0;transform:translateY(30px);transition:1s}
+#campTxt p{max-width:36ch;margin:18px auto 0;font-size:clamp(22px,2.2vw,30px);line-height:1.25;opacity:0;transition:1s .3s}
+#campTxt.on h2,#campTxt.on p{opacity:1;transform:none}
+#campTxt .btn{margin-top:28px;opacity:0;transition:1s .6s}#campTxt.on .btn{opacity:1}
+</style>
+<section id="camp" class="pin" aria-label="The tent camp">
+  <div class="stick">
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <svg id="ridge" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 210 120 150l90 40 140-120 110 90 90-60 150 130 120-150 140 110 110-70 150 90 110-60 110 50V400H0Z" fill="#c9d6e3" opacity=".16"/>
+      <path d="M0 260 160 200l130 60 170-90 140 80 160-70 150 90 170-60 140 50 180-40V400H0Z" fill="#0d1a14"/>
+      <path d="M0 330 200 290l220 30 260-40 240 30 240-30 280 40V400H0Z" fill="#070d0a"/>
+    </svg>
+    <svg id="tent" viewBox="0 0 420 260" aria-hidden="true">
+      <ellipse class="glow" cx="210" cy="210" rx="110" ry="50"/>
+      <path class="ln" d="M20 240H400"/>
+      <path class="ln" d="M60 240 210 40 360 240"/>
+      <path class="ln" d="M210 40 210 240"/>
+      <path class="ln" d="M170 240 210 150 250 240"/>
+      <path class="ln" d="M210 40 222 18M210 40 196 20"/>
+    </svg>
+    <div id="campTxt">
+      <h2 class="d">Sleep under the snow</h2>
+      <p class="s">Tents in the camp, a few steps from the café. The stars come out over the ridge, the air turns sharp, and the Dhauladhar is the first thing you see in the morning.</p>
+      <a class="btn" href="#visit">Ask about a tent</a>
+    </div>
+  </div>
+</section>
+
+<style>
+#day{height:330vh}
+#day .stick{display:grid;place-items:center;padding:0 max(5vw,16px);transition:background .2s}
+.tm{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 max(5vw,16px);opacity:0;transition:opacity .7s}
+.tm.on{opacity:1}
+.tm .d{font-size:clamp(120px,24vw,360px);line-height:.8;opacity:.9}
+.tm h3{font:400 clamp(34px,4.4vw,64px)/1.05 "Instrument Serif",serif;font-style:italic;margin:10px 0 0}
+.tm p{max-width:34ch;margin:16px auto 0;font-size:18px}
+#sun{position:absolute;width:min(46vw,460px);aspect-ratio:1;border-radius:50%;filter:blur(30px);opacity:.6;left:50%;margin-left:min(-23vw,-230px)}
+</style>
+<section id="day" class="pin" aria-label="A day at Peaked Out">
+  <div class="stick" id="sky">
+    <div id="sun" aria-hidden="true"></div>
+    <div class="tm" data-i="0"><div><div class="d">6 am</div><h3>Mist lifting off the ridge</h3><p>First coffee on the terrace while the valley wakes up below you.</p></div></div>
+    <div class="tm" data-i="1"><div><div class="d">2 pm</div><h3>A walk, a second cup</h3><p>Naddi View Point is about nine minutes on foot. Go, look, come back hungry.</p></div></div>
+    <div class="tm" data-i="2"><div><div class="d">6 pm</div><h3>The light goes gold</h3><p>Valley lights flicker on one by one far below the railing.</p></div></div>
+    <div class="tm" data-i="3"><div><div class="d">10 pm</div><h3>Back to the tent</h3><p>Blankets, cold air, more stars than you remember the sky having.</p></div></div>
+  </div>
+</section>
+
+<style>
+#note{padding:clamp(110px,16vw,220px) max(5vw,16px);text-align:center;position:relative;overflow:hidden}
+#note blockquote{margin:0 auto;max-width:18ch;font:400 clamp(42px,6.4vw,96px)/1.02 "Instrument Serif",serif;text-wrap:balance}
+#note figcaption{margin-top:28px;color:var(--mute);font-size:16px}
+.rv{opacity:0;transform:translateY(50px);filter:blur(8px);transition:opacity 1.2s,transform 1.2s,filter 1.2s}
+.rv.in{opacity:1;transform:none;filter:none}
+</style>
+<figure id="note">
+  <blockquote class="rv">“This has been my best experience trip.”</blockquote>
+  <figcaption class="rv">From a guest, December 2026, still thinking about the terrace</figcaption>
+</figure>
+
+<style>
+#visit{background:var(--sun);color:var(--bg);padding:clamp(80px,10vw,140px) max(5vw,16px)}
+#visit .in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:56px}
+#visit h2{font-size:clamp(64px,10vw,170px)}
+#visit .btn{background:var(--bg);color:var(--sun);margin-top:36px}
+#visit dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px;align-content:start}
+#visit dt{font-size:13px;font-weight:600;border-top:2px solid var(--bg);padding-top:12px;margin-bottom:6px}
+#visit dd{margin:0;font-size:18px;line-height:1.45}
+#visit .wide{grid-column:1/-1}
+#visit .blank{opacity:.6}
+</style>
+<section id="visit" aria-labelledby="vh">
+  <div class="in">
+    <div>
+      <h2 class="d rv" id="vh">Come up the hill</h2>
+      <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Peaked+Out+Naddi+Dharamshala">Get directions <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+    </div>
+    <dl>
+      <div class="f wide"><dt>Where</dt><dd>Near Aliza Inn Hotel, Naddi, McLeod Ganj, Dharamshala, Himachal Pradesh</dd></div>
+      <div class="f"><dt>Getting here</dt><dd>About 9 minutes on foot from Naddi View Point</dd></div>
+      <div class="f"><dt>What's here</dt><dd>Café on the terrace, tents in the camp</dd></div>
+      <div class="f"><dt>Hours</dt><dd class="blank">Opening hours to add</dd></div>
+      <div class="f"><dt>Call</dt><dd class="blank">Phone or WhatsApp to add</dd></div>
+      <div class="f wide"><dt>Instagram</dt><dd class="blank">Instagram handle to add</dd></div>
+    </dl>
+  </div>
+</section>
+
+<style>
+footer{padding:0 0 48px}
+.flags{display:flex;justify-content:space-between;border-top:1px solid #ecf1ee40}
+.flags i{width:2.6%;height:44px;transform-origin:top;clip-path:polygon(0 0,100% 0,100% 86%,50% 100%,0 86%);animation:flt 2.2s ease-in-out infinite alternate}
+@keyframes flt{from{transform:skewX(-7deg) rotate(-2deg)}to{transform:skewX(7deg) rotate(2deg)}}
+footer .row{max-width:1240px;margin:0 auto;padding:64px max(5vw,16px) 0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px}
+footer .d{font-size:clamp(64px,13vw,210px);color:#16211b}
+footer p{margin:0;color:var(--mute);font-size:15px;max-width:30ch}
+</style>
+<footer>
+  <div class="flags" id="flags" aria-hidden="true"></div>
+  <div class="row"><div class="d">Peaked Out</div><p>Naddi, Dharamshala. Made by a guest who didn't want to leave.</p></div>
+</footer>
+
+<audio id="mus" src="a/music.mp3" loop preload="auto"></audio>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PO=window.PO={amp:0,vel:0,an:null,buf:null};
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const prog=el=>{const r=el.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight))};
+
+/* flags */
+const cols=['#2F6FD6','#EDEBE4','#D6423A','#2E9E5B','#F2B233'];
+$('#flags').innerHTML=Array.from({length:30},(_,i)=>`<i style="background:${cols[i%5]};animation-delay:${(i*.17%2.2).toFixed(2)}s"></i>`).join('');
+
+/* words */
+const wp=$('#wp');
+wp.innerHTML=wp.textContent.split(' ').map(w=>`<b class="${/terrace|prayer-flag|clouds|nobody/.test(w)?'hot':''}">${w}</b>`).join(' ');
+const words=$$('#wp b');
+
+/* frame sequence */
+const N=126,frames=[];let loaded=0;
+const bar=$('#bar i');
+const done=()=>{bar.style.width='100%';$('#enter').classList.add('on')};
+for(let i=1;i<=N;i++){const im=new Image();im.onload=im.onerror=()=>{loaded++;bar.style.width=(loaded/N*100)+'%';if(loaded===N)done();if(i===1)drawF(0)};im.src=`a/seq/f${String(i).padStart(3,'0')}.jpg`;frames.push(im)}
+setTimeout(done,9000);
+const fc=$('#fc'),fx=fc.getContext('2d'),bc=$('#bgc'),bx=bc.getContext('2d');
+fc.width=540;fc.height=960;bc.width=108;bc.height=192;
+let lastF=-1;
+function drawF(i){const im=frames[i];if(!im||!im.complete||!im.naturalWidth||i===lastF)return;lastF=i;fx.drawImage(im,0,0,540,960);bx.drawImage(im,0,0,108,192)}
+
+/* entry + music */
+const mus=$('#mus'),snd=$('#snd');let fadeT;
+function setMusic(on){
+  clearInterval(fadeT);
+  if(on){try{if(!PO.an){const ac=new (window.AudioContext||window.webkitAudioContext)(),src=ac.createMediaElementSource(mus),an=ac.createAnalyser();an.fftSize=256;src.connect(an);an.connect(ac.destination);PO.an=an;PO.buf=new Uint8Array(an.frequencyBinCount);PO.ac=ac}else PO.ac.resume()}catch(e){}
+  mus.volume=0;mus.play().then(()=>{fadeT=setInterval(()=>{mus.volume=Math.min(.8,mus.volume+.04);if(mus.volume>=.8)clearInterval(fadeT)},80)}).catch(()=>{});}
+  else mus.pause();
+  snd.classList.toggle('on',on);snd.setAttribute('aria-pressed',on);snd.setAttribute('aria-label',on?'Pause music':'Play music');
+}
+const enter=m=>{$('#load').classList.add('gone');setMusic(m);document.body.style.overflow=''};
+document.body.style.overflow='hidden';
+$('#withSound').onclick=()=>enter(true);$('#quiet').onclick=()=>enter(false);
+snd.onclick=()=>setMusic(mus.paused);
+
+/* hero mask zooms into the solid stem of the final T */
+const mask=$('#mask'),T=$('#T');
+function origin(){const m=mask.getBoundingClientRect(),t=T.getBoundingClientRect();mask.style.transformOrigin=`${t.left-m.left+t.width*.5}px ${t.top-m.top+t.height*.6}px`}
+addEventListener('resize',origin);document.fonts&&document.fonts.ready.then(origin);origin();
+
+/* day sky */
+const skies=[['#3d4a63','#f4a6a0'],['#5f8fb8','#fff2c4'],['#2a1e3a','#f2833a'],['#05070d','#3a4a7a']];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{a=hex(a);b=hex(b);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join()})`};
+
+/* stars + snow */
+const st=$('#stars'),sx=st.getContext('2d'),sn=$('#snow'),nx=sn.getContext('2d');
+let stars=[],flakes=[];
+function size(){
+  st.width=st.clientWidth;st.height=st.clientHeight;sn.width=innerWidth;sn.height=innerHeight;
+  stars=Array.from({length:220},()=>({x:Math.random()*st.width,y:Math.random()*st.height*.7,r:Math.random()*1.4+.2,p:Math.random()*6}));
+  flakes=Array.from({length:innerWidth<700?40:90},()=>({x:Math.random()*sn.width,y:Math.random()*sn.height,r:Math.random()*2+.4,s:Math.random()*.6+.25,d:Math.random()*6}));
+}
+size();addEventListener('resize',size);
+
+/* grain */
+const gr=$('#grain');gr.width=gr.height=160;const gx=gr.getContext('2d'),gd=gx.createImageData(160,160);
+for(let i=0;i<gd.data.length;i+=4){const v=Math.random()*255;gd.data[i]=gd.data[i+1]=gd.data[i+2]=v;gd.data[i+3]=255}
+gx.putImageData(gd,0,0);gr.style.width=gr.style.height='200%';gr.style.imageRendering='pixelated';gr.style.background=`url(${gr.toDataURL()})`;gx.clearRect(0,0,160,160);
+
+/* cursor glow */
+const glow=$('#glow');addEventListener('pointermove',e=>{glow.style.opacity=1;glow.style.transform=`translate(${e.clientX}px,${e.clientY}px)`});
+
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.3});
+$$('.rv').forEach(el=>io.observe(el));
+
+/* tent path lengths */
+const lns=$$('#tent .ln');lns.forEach(p=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.dataset.l=L});
+
+const top=$('#top'),scrim=$('#scrim'),ht=$('#heroTxt'),hint=$('#hint'),wds=$('#words'),scr=$('#scrub'),caps=$$('.cap'),hz=$('#hz'),track=$('#track'),
+  camp=$('#camp'),ct=$('#campTxt'),tg=$('#tent .glow'),day=$('#day'),sky=$('#sky'),sun=$('#sun'),tms=$$('.tm'),nav=$('#nav'),hzMedia=$$('.ph img,.ph video');
+let t0=performance.now();
+function frame(now){
+  const t=(now-t0)/1000;
+  /* hero */
+  const p=prog(top),z=RM?(p>.3?60:1):1+Math.pow(clamp(p/.62),2.6)*80;
+  mask.style.transform=`scale(${z})`;mask.style.opacity=clamp(1-(p-.55)/.1);
+  hint.style.opacity=clamp(1-p*8);
+  const h=clamp((p-.62)/.2);ht.style.opacity=h;ht.style.transform=`translateY(${(1-h)*40}px)`;scrim.style.opacity=h;
+  nav.classList.toggle('solid',scrollY>innerHeight*.5);
+  /* words */
+  const wpx=prog(wds),lit=Math.floor(clamp((wpx-.08)/.8)*words.length);
+  words.forEach((w,i)=>w.classList.toggle('lit',i<lit));
+  /* scrub */
+  const sp=prog(scr);drawF(Math.min(N-1,Math.round(sp*(N-1))));
+  caps.forEach(c=>c.classList.toggle('on',sp>=+c.dataset.a&&sp<=+c.dataset.b));
+  /* horizontal */
+  const hr=hz.getBoundingClientRect();
+  if(hr.top<innerHeight&&hr.bottom>0){const hp=prog(hz),max=track.scrollWidth-innerWidth;track.style.transform=`translateX(${-hp*max}px) skewX(${clamp(-PO.vel*.04,-6,6)}deg)`;
+    hzMedia.forEach(m=>{const r=m.parentNode.getBoundingClientRect(),c=(r.left+r.width/2)/innerWidth-.5;m.style.transform=`translateX(${-c*8}%)`})}
+  /* camp */
+  const cr=camp.getBoundingClientRect();
+  if(cr.top<innerHeight&&cr.bottom>0){
+    const cp=prog(camp);
+    sx.clearRect(0,0,st.width,st.height);
+    for(const s of stars){sx.globalAlpha=(.35+.65*Math.abs(Math.sin(t*.8+s.p)))*clamp(cp*3);sx.fillStyle='#fff';sx.beginPath();sx.arc(s.x,s.y,s.r,0,7);sx.fill()}
+    const d=clamp((cp-.15)/.4);lns.forEach(l=>l.style.strokeDashoffset=l.dataset.l*(1-d));tg.style.opacity=clamp((cp-.5)/.15)*.55;
+    ct.classList.toggle('on',cp>.55);
+  }
+  /* day */
+  const dp=prog(day),seg=clamp(dp*3,0,2.999),k=Math.floor(seg),f=seg-k;
+  sky.style.background=`linear-gradient(180deg,${mix(skies[k][0],skies[k+1][0],f)},${mix(skies[k][0],skies[k+1][0],f)} 40%,${mix(skies[k][1],skies[k+1][1],f)})`;
+  sun.style.background=mix(skies[k][1],skies[k+1][1],f);sun.style.top=`${20+Math.sin(dp*Math.PI)*-10+dp*60}%`;
+  const ti=Math.min(3,Math.floor(dp*4));tms.forEach((m,i)=>m.classList.toggle('on',i===ti));
+  /* snow */
+  nx.clearRect(0,0,sn.width,sn.height);
+  if(!RM){nx.fillStyle='#ffffffb0';for(const s of flakes){s.y+=s.s*(1+PO.amp*4+Math.min(3,Math.abs(PO.vel)*.03));s.x+=Math.sin(t+s.d)*.3;if(s.y>sn.height){s.y=-4;s.x=Math.random()*sn.width}nx.beginPath();nx.arc(s.x,s.y,s.r,0,7);nx.fill()}}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const PO=window.PO,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+let mx=innerWidth/2,my=innerHeight/2,lastY=scrollY;
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
+
+/* ---------- WebGL hero: video through drifting cloud, cursor ripple, chromatic edge ---------- */
+const gl$=$('#gl'),vid=$('#v1');let gl=null,prog,uT,uRes,uM,uS,tex;
+try{gl=gl$.getContext('webgl',{premultipliedAlpha:false})}catch(e){}
+if(gl&&!RM){
+  const vs='attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;u.y=1.-u.y;gl_Position=vec4(p,0,1);}';
+  const fs=`precision mediump float;varying vec2 u;uniform sampler2D v;uniform vec2 res,m;uniform float t,sc;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p*=2.02;a*=.5;}return s;}
+  void main(){
+    float ar=res.x/res.y,va=16./9.;vec2 q=u-.5;
+    if(ar>va)q.y*=va/ar;else q.x*=ar/va;
+    q/=1.08+sc*.25;
+    vec2 mm=m/res-.5;vec2 d=u-.5-mm;d.x*=ar;float r=length(d);
+    q+=normalize(d+1e-4)*sin(r*38.-t*5.)*.007*exp(-r*5.);
+    q+=(vec2(fbm(u*3.+t*.05),fbm(u*3.-t*.04))-.5)*.012;
+    vec2 uv=q+.5;float ca=.004+r*.006;
+    vec3 c=vec3(texture2D(v,uv+vec2(ca,0)).r,texture2D(v,uv).g,texture2D(v,uv-vec2(ca,0)).b);
+    float f=fbm(u*vec2(2.,3.)+vec2(t*.035,t*.01));
+    float f2=fbm(u*vec2(4.,5.)-vec2(t*.05,0.));
+    c=mix(c,vec3(.93,.95,.96),smoothstep(.45,.95,f)*.42+smoothstep(.55,1.,f2)*.18);
+    c+=vec3(1.,.8,.45)*.12*exp(-r*3.);
+    c*=1.-.55*pow(length(u-.5)*1.3,2.);
+    gl_FragColor=vec4(c,1);}`;
+  const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o};
+  prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
+  if(gl.getProgramParameter(prog,gl.LINK_STATUS)){
+    gl.useProgram(prog);
+    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+    [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    uT=gl.getUniformLocation(prog,'t');uRes=gl.getUniformLocation(prog,'res');uM=gl.getUniformLocation(prog,'m');uS=gl.getUniformLocation(prog,'sc');
+  }else gl=null;
+}else gl=null;
+function glSize(){if(!gl)return;const d=Math.min(devicePixelRatio,1.5);gl$.width=gl$.clientWidth*d||1;gl$.height=gl$.clientHeight*d||1;gl.viewport(0,0,gl$.width,gl$.height)}
+
+/* ---------- Prayer-flag rope: verlet string you can push ---------- */
+const rc=$('#rope'),rx=rc.getContext('2d'),cols=['#2F6FD6','#EDEBE4','#D6423A','#2E9E5B','#F2B233'];
+let P=[],SEG=0,REST=0;
+function ropeInit(){
+  rc.width=rc.clientWidth*Math.min(devicePixelRatio,2);rc.height=rc.clientHeight*Math.min(devicePixelRatio,2);
+  const W=rc.clientWidth,n=Math.max(14,Math.round(W/46));SEG=n;REST=W*1.06/n;
+  P=Array.from({length:n+1},(_,i)=>{const x=i*W/n,y=60+Math.sin(i/n*Math.PI)*70;return{x,y,ox:x,oy:y}});
+}
+function ropeStep(t){
+  const W=rc.clientWidth,top=$('#top').getBoundingClientRect();
+  const px=mx,py=my-top.top-0;
+  const wind=Math.sin(t*.7)*.25+Math.sin(t*1.9)*.12+PO.amp*2.2+clamp(PO.vel*.02,-1.5,1.5);
+  for(let i=1;i<P.length-1;i++){const p=P[i],vx=(p.x-p.ox)*.985,vy=(p.y-p.oy)*.985;p.ox=p.x;p.oy=p.y;p.x+=vx+wind*.35;p.y+=vy+.42+Math.sin(t*3+i)*PO.amp*.8;
+    const dx=p.x-px,dy=p.y-py,d=Math.hypot(dx,dy);if(d<90&&d>0){const f=(90-d)/90*6;p.x+=dx/d*f;p.y+=dy/d*f}}
+  for(let k=0;k<4;k++)for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,df=(d-REST)/d*.5;
+    if(i>0){a.x+=dx*df;a.y+=dy*df}if(i+1<P.length-1){b.x-=dx*df;b.y-=dy*df}}
+  P[0].x=0;P[0].y=40;P[P.length-1].x=W;P[P.length-1].y=40;
+  const d=rc.width/W;rx.setTransform(d,0,0,d,0,0);rx.clearRect(0,0,W,rc.clientHeight);
+  rx.strokeStyle='#ecf1eecc';rx.lineWidth=1.2;rx.beginPath();P.forEach((p,i)=>i?rx.lineTo(p.x,p.y):rx.moveTo(p.x,p.y));rx.stroke();
+  for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],ang=Math.atan2(b.y-a.y,b.x-a.x),len=Math.hypot(b.x-a.x,b.y-a.y)*.86,hgt=len*1.15;
+    const sw=Math.sin(t*4+i*1.3)*(.08+PO.amp*.5)+ (b.ox-b.x)*.02;
+    rx.save();rx.translate((a.x+b.x)/2,(a.y+b.y)/2);rx.rotate(ang);rx.transform(1,0,sw,1,0,0);
+    rx.fillStyle=cols[i%5];rx.globalAlpha=.92;rx.fillRect(-len/2,0,len,hgt);
+    rx.globalAlpha=.25;rx.fillStyle='#000';rx.fillRect(-len/2,hgt*.55,len,hgt*.45);
+    rx.globalAlpha=.5;rx.strokeStyle='#0004';rx.strokeRect(-len/2+len*.25,hgt*.22,len*.5,hgt*.4);rx.restore()}
+  rx.globalAlpha=1;
+}
+
+/* ---------- scramble headings ---------- */
+const CH='ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&*+=/\\';
+function scramble(el){if(el.dataset.done||RM)return;el.dataset.done=1;const fin=el.textContent;let f=0;const total=26;
+  const step=()=>{el.textContent=fin.split('').map((c,i)=>c===' '?' ':i<f/total*fin.length?c:CH[Math.random()*CH.length|0]).join('');if(++f<=total)requestAnimationFrame(step);else el.textContent=fin};step()}
+const sio=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&scramble(e.target)),{threshold:.6});
+$$('h2.d,#heroTxt h1').forEach(el=>sio.observe(el));
+
+/* ---------- cursor, magnetic buttons, 3D tilt ---------- */
+const cur=$('#cur');let cx=mx,cy=my;
+document.addEventListener('pointerover',e=>cur.classList.toggle('big',!!e.target.closest('a,button,.ph')));
+$$('.btn,#snd').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.3}px,${(e.clientY-r.top-r.height/2)*.4}px)`});b.addEventListener('pointerleave',()=>b.style.transform='')});
+$$('.ph div').forEach(c=>{c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateY(${x*14}deg) rotateX(${-y*14}deg) scale(1.03)`});c.addEventListener('pointerleave',()=>c.style.transform='')});
+
+const altDot=$('#altDot'),snd=$('#snd'),bars=$$('#snd i'),sun=$('#sun'),top=$('#top');
+function size(){glSize();ropeInit()}size();addEventListener('resize',size);
+const t0=performance.now();
+function loop(now){
+  const t=(now-t0)/1000;
+  PO.vel+=((scrollY-lastY)-PO.vel)*.2;lastY=scrollY;
+  /* audio level */
+  if(PO.an&&!document.querySelector('#mus').paused){PO.an.getByteFrequencyData(PO.buf);let s=0;for(let i=2;i<40;i++)s+=PO.buf[i];PO.amp+=(s/38/255-PO.amp)*.3;
+    snd.classList.add('live');bars.forEach((b,i)=>b.style.height=(5+PO.buf[3+i*8]/255*22)+'px')}
+  else{PO.amp*=.9;snd.classList.remove('live');bars.forEach(b=>b.style.height='')}
+  if(sun)sun.style.scale=1+PO.amp*.6;
+  /* hero gl + rope only when visible */
+  const tr=top.getBoundingClientRect(),vis=tr.bottom>0;
+  if(gl&&vis&&vid.readyState>=2){gl$.classList.add('on');gl.bindTexture(gl.TEXTURE_2D,tex);
+    try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,vid)}catch(e){}
+    gl.uniform1f(uT,t);gl.uniform2f(uRes,gl$.width,gl$.height);const d=gl$.width/gl$.clientWidth;gl.uniform2f(uM,mx*d,my*d);gl.uniform1f(uS,clamp(-tr.top/(tr.height-innerHeight)));gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+  if(vis&&!RM){const hp=clamp(-tr.top/(tr.height-innerHeight));ropeStep(t)}
+  /* cursor + altimeter */
+  cx+=(mx-cx)*.18;cy+=(my-cy)*.18;cur.style.opacity=1;cur.style.transform=`translate(${cx}px,${cy}px)`;
+  const sp=scrollY/(document.documentElement.scrollHeight-innerHeight);altDot.style.top=`calc(${(1-sp)*100}% - 4px)`;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
